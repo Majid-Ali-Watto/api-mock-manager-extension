@@ -4,8 +4,20 @@ on:
   # Every branch: master is protected (admins included) and only accepts commits
   # that already passed both checks, so push to a branch first, then to master.
   push:
-    branches: ["**"]
+    branches: [master]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".gitignore"
+      - ".claude/**"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".gitignore"
+      - ".claude/**"
   # Reused by release.yml so a release only ships if every check passes.
   workflow_call:
 
