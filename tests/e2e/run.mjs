@@ -79,7 +79,8 @@ function check(name, ok, detail) {
 function finish() {
   try { chrome.kill(); } catch { /* already gone */ }
   server.close();
-  fs.rmSync(profile, { recursive: true, force: true });
+  // Chrome may still be writing its profile just after kill(): retry the delete for about a second
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
   process.exit(failures ? 1 : 0);
 }
