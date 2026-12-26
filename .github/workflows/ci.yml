@@ -1,8 +1,8 @@
 name: CI
 
 on:
-  # Every branch: master is protected (admins included) and only accepts commits
-  # that already passed both checks, so push to a branch first, then to master.
+  # master is protected (admins included) and only accepts commits that already
+  # passed both checks. Branches get them from their pull request.
   push:
     branches: [master]
     paths-ignore:
@@ -11,13 +11,10 @@ on:
       - "LICENSE"
       - ".gitignore"
       - ".claude/**"
+  # No paths-ignore here: a workflow that never starts leaves the required checks
+  # pending forever. The `changes` job skips the work instead, and a skipped job
+  # counts as passed.
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "LICENSE"
-      - ".gitignore"
-      - ".claude/**"
   # Reused by release.yml so a release only ships if every check passes.
   workflow_call:
 
@@ -25,8 +22,34 @@ on:
 # protection. Renaming a job means updating the protection rule too, or pushes
 # and pull requests will wait forever for a check that never reports.
 jobs:
+  changes:
+    name: Detect documentation-only changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      # Keep the pattern in step with push.paths-ignore above.
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            # HEAD is the PR's merge commit, so its first parent is the base branch.
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if ! grep -qvE '\.md$|^docs/|^LICENSE$|^\.gitignore$|^\.claude/' <<< "$files"; then code=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   checks:
     name: Checks (audit, unit tests, build, verify)
+    needs: changes
+    # Runs unless `changes` said "docs only", so a failure there never skips the tests.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,6 +78,7 @@ jobs:
   e2e:
     name: E2E (Chrome for Testing) + package
     needs: checks
+    if: ${{ !cancelled() && needs.checks.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
