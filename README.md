@@ -1,6 +1,6 @@
 # API Mock Manager
 
-A Chrome Manifest V3 extension for mocking API responses directly in the browser. It is built for frontend development, testing, and debugging when the real backend is unavailable, unstable, or not ready yet.
+A Manifest V3 extension for Chrome, Edge, Opera (Chromium 121+) and Firefox 142+ for mocking API responses directly in the browser. It is built for frontend development, testing, and debugging when the real backend is unavailable, unstable, or not ready yet.
 
 ## Features
 

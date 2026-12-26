@@ -3,6 +3,11 @@
 All notable changes to API Mock Manager. Versions follow [Semantic Versioning](https://semver.org/).
 The section for a version is used as its GitHub release notes.
 
+## [1.1.0] - 2026-12-26
+
+- Firefox 142+ support: the same package now runs in Chrome, Edge, Opera and Firefox.
+- Requires Chrome 121 or later (older versions reject the shared Chrome/Firefox manifest).
+
 ## [1.0.0] - 2026-11-22
 
 First public release.
